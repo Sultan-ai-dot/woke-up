@@ -206,12 +206,19 @@ export class Dome {
     g.textAlign = 'center';
     const taken = [];
     const say = (t, x, y, c, must = true) => {
-      const w = g.measureText(t).width / 2 + 6,
-        X = Math.max(cx - R * 0.96 + w, Math.min(cx + R * 0.96 - w, x)),
-        free = q => !taken.some(b => Math.abs(b[0] - X) < b[2] + w && Math.abs(b[1] - q) < 16),
-        Y = [y, y + 16, y - 16, y + 32, y - 32].find(free) ?? (must ? y : null);
-      if (Y === null) return;
-      y = Y;
+      const w = g.measureText(t).width / 2 + 6;
+      // Середина подписи в строке q: сдвигается к центру, чтобы текст не обрезало краем неба
+      const fit = q => {
+        const half = Math.sqrt(Math.max(0, (0.92 * R) ** 2 - (Math.abs(q - 4 - cy) + 8) ** 2)) - w;
+        return half < 0 ? null : Math.max(cx - half, Math.min(cx + half, x));
+      };
+      const free = q => {
+        const p = fit(q);
+        return p !== null && !taken.some(b => Math.abs(b[0] - p) < b[2] + w && Math.abs(b[1] - q) < 16);
+      };
+      y = [0, 16, -16, 32, -32, 48, -48].map(d => y + d).find(free) ?? (must ? y : null);
+      if (y === null) return;
+      const X = fit(y) ?? cx;
       taken.push([X, y, w]);
       g.strokeStyle = 'rgba(4,14,28,.75)';
       g.lineWidth = 4;

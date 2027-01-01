@@ -305,7 +305,7 @@ input[type='range']::-moz-range-thumb {
 /* Картина дня */
 .hero {
   position: relative;
-  height: clamp(390px, calc(100svh - 214px - var(--foot)), 620px);
+  height: clamp(350px, calc(100svh - 264px - var(--foot)), 620px);
   overflow: hidden;
   background: linear-gradient(#071428, #0f3a4c 74%, #0a2530 74%);
   touch-action: pan-y;
@@ -1127,7 +1127,14 @@ html.night .tabs {
   }
   .acts {
     grid-template-columns: 320px 1fr;
-    align-items: center;
+    align-items: start;
+  }
+  #act .moods-row {
+    flex: 1 1 320px;
+    max-width: 420px;
+  }
+  #act .moods-row .chip {
+    min-height: 50px;
   }
   .say p {
     font-size: 19px;

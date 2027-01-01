@@ -308,8 +308,11 @@ export class Hero {
     const n = this.day.now;
     if (n > t0 && n < t0 + span) {
       const x = this.x(n),
-        near = [this.night.bed, this.night.wake].some(k => Math.abs(this.x(k) - x) < 36);
-      s += `<path class="now" d="M${x} ${sea + (near ? 60 : 2)}V${H - 46}"/><text class="hour now" x="${Math.max(30, Math.min(W - 30, x))}" y="${H - 32}">сейчас</text>`;
+        near = [this.night.bed, this.night.wake].some(k => Math.abs(this.x(k) - x) < 56),
+        top = sea + (near ? 60 : 2);
+      if (top < H - 50)
+        // на низком экране рядом с подписью луны или солнца для слова нет места
+        s += `<path class="now" d="M${x} ${top}V${H - 46}"/><text class="hour now" x="${Math.max(30, Math.min(W - 30, x))}" y="${H - 32}">сейчас</text>`;
     }
     for (const m of this.marks) {
       const x = this.x(m.t);

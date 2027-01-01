@@ -54,8 +54,13 @@ export function initRhythm(ctx) {
     }
     const need = ctx.state.config.need,
       lack = need - s.sleep;
-    $('rhythmTitle').textContent = lack > 0.25 ? `Не хватает ${span(near5(lack))} за ночь` : 'Сна хватает';
-    $('rhythmSub').textContent = `За ${s.count} ${nightWord(s.count)} из последних 14. Твоя норма ${span(need)}.`;
+    // По одной-двум ночам судить рано
+    $('rhythmTitle').textContent =
+      s.count < 3 ? 'Журнал начат' : lack > 0.25 ? `Не хватает ${span(near5(lack))} за ночь` : 'Сна хватает';
+    $('rhythmSub').textContent =
+      s.count < 3
+        ? `Запиши ещё ${3 - s.count} ${nightWord(3 - s.count)}, и станет видно, хватает ли сна. Твоя норма ${span(need)}.`
+        : `За ${s.count} ${nightWord(s.count)} из последних 14. Твоя норма ${span(need)}.`;
     $('figs').innerHTML =
       cell(span(near5(s.sleep)), 'спишь в среднем') +
       cell(
