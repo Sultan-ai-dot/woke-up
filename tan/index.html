@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <title>Таң</title>
+    <meta
+      name="claude:search"
+      content="Приложение для сна и подъёма на русском: твой день нарисован горами у озера. Высота гор — насколько ясной будет голова в каждый час, озеро — сон. Двигаешь луну на время отбоя, и завтрашние горы растут или тонут. Внутри план сдвига режима, журнал ночей, карта звёздного неба, звуки для сна, рассвет на экране и будильник, который выключают, соединяя звёзды. Sleep tracker, circadian planner, sunrise alarm clock."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Когда лечь, чтобы завтра голова была ясной: прогноз дня, план подъёма, рассвет и будильник."
+    />
+    <meta name="theme-color" content="#08172a" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Таң" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon-192.png" type="image/png" />
+    <link rel="apple-touch-icon" href="icons/icon-180.png" />
+    <link rel="preload" href="fonts/geologica-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/app.css" />
+  </head>
+  <body>
+    <main id="day" class="page">
+      <div class="hero" id="hero">
+        <canvas aria-hidden="true"></canvas><svg class="marks" aria-hidden="true"></svg>
+        <header class="bar">
+          <strong class="brand">Таң</strong
+          ><button type="button" id="place" aria-haspopup="dialog">
+            <span id="where"></span
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5" />
+            </svg>
+          </button>
+        </header>
+        <div class="say">
+          <h1 id="say">Твой день</h1>
+          <p id="sub">Считаю, какой будет голова завтра.</p>
+        </div>
+        <div
+          class="knob"
+          data-knob="bed"
+          role="slider"
+          tabindex="0"
+          aria-label="Отбой"
+          aria-valuemin="-900"
+          aria-valuemax="900"
+        >
+          <i
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15.5 3.5a8.6 8.6 0 1 0 5 11.6 7 7 0 0 1-5-11.6z" /></svg></i
+          ><b></b>
+        </div>
+        <div
+          class="knob"
+          data-knob="wake"
+          role="slider"
+          tabindex="0"
+          aria-label="Подъём"
+          aria-valuemin="0"
+          aria-valuemax="1500"
+        >
+          <i
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.3" />
+              <path
+                d="M12 2.6v2M12 19.4v2M2.6 12h2M19.4 12h2M5.4 5.4l1.4 1.4M17.2 17.2l1.4 1.4M5.4 18.6l1.4-1.4M17.2 6.8l1.4-1.4"
+              /></svg></i
+          ><b></b>
+        </div>
+        <span class="slept"></span>
+      </div>
+      <div class="wrap">
+        <div class="acts">
+          <div class="seg" role="group" aria-label="Какой день показать">
+            <button type="button" id="seg0" data-seg="0">Сегодня</button
+            ><button type="button" id="seg1" data-seg="1">Завтра</button>
+          </div>
+          <div class="row" id="act"></div>
+        </div>
+        <div class="two">
+          <section class="part">
+            <h2 id="listTitle">Распорядок</h2>
+            <ol class="events" id="events"></ol>
+          </section>
+          <div class="aside">
+            <form class="panel" id="setup">
+              <h2>Настрой под себя</h2>
+              <p class="soft">
+                Чем выше гора, тем яснее голова, а вода между горами — это сон. Пока прогноз посчитан для сна с 23 до 7.
+                Впиши своё время, и горы перестроятся.
+              </p>
+              <div class="fields" data-fields="first"></div>
+              <button class="btn main">Сохранить</button>
+            </form>
+            <section class="part" id="star" hidden></section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <main id="rhythm" class="page" hidden>
+      <div class="wrap">
+        <h1 id="rhythmTitle">Режим</h1>
+        <p class="soft" id="rhythmSub" style="margin-top: 10px"></p>
+        <div class="figs" id="figs"></div>
+        <div class="two">
+          <section class="part">
+            <h2>Ночи и план</h2>
+            <svg class="acto" id="acto" role="group" aria-label="Ночи по дням: нажми на строку, чтобы изменить"></svg>
+            <div class="legend">
+              <span><i></i>сон</span><span><i class="plan"></i>план</span
+              ><span><i class="dot"></i>дно ночи по внутренним часам</span><span><i class="rise"></i>восход</span>
+            </div>
+          </section>
+          <section class="part" id="planPart">
+            <h2>Сдвинуть подъём</h2>
+            <p class="soft">
+              Внутренние часы нельзя перевести за ночь: им нужны маленькие шаги и свет в правильное время.
+            </p>
+            <div class="fields" style="margin-top: 16px">
+              <label>Хочу вставать в<input type="time" id="goal" /></label
+              ><label
+                >Шаг<select id="step">
+                  <option value="0.25">по 15 минут</option>
+                  <option value="0.5" selected>по 30 минут</option>
+                  <option value="1">по часу</option>
+                </select></label
+              >
+            </div>
+            <div id="planOut"></div>
+          </section>
+        </div>
+        <section class="part" id="moodPart">
+          <h2>Сон и бодрость</h2>
+          <p id="moodOut" class="soft"></p>
+        </section>
+        <section class="part" id="oldPart" hidden>
+          <h2>Записи из старого трекера</h2>
+          <p class="soft" id="oldOut" style="margin-bottom: 14px"></p>
+          <button type="button" class="btn" id="oldBtn">Перенести</button>
+        </section>
+      </div>
+    </main>
+
+    <main id="sky" class="page" hidden>
+      <div class="wrap">
+        <h1 id="skyTitle">Небо над городом</h1>
+        <p class="soft" id="skySub" style="margin-top: 10px"></p>
+        <div class="sky" style="margin-top: 22px">
+          <canvas id="dome" role="img" aria-label="Карта звёздного неба"></canvas>
+          <div class="side">
+            <label
+              ><span id="skyWhen"></span><input type="range" id="skyTime" min="-720" max="720" step="5" value="0"
+            /></label>
+            <div class="row" id="skyChips"></div>
+            <p id="skyPick" style="margin-top: 20px"></p>
+            <h3 style="margin-top: 22px">Зажжённые созвездия</h3>
+            <ul class="names" id="skyNames"></ul>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <main id="lab" class="page" hidden>
+      <div class="wrap">
+        <h1>Сначала угадай</h1>
+        <p class="soft" style="margin-top: 10px">
+          Четыре вопроса про сон. Двигай бегунок, проверяй себя, а ответ посчитает модель под твою норму сна и твой
+          город.
+        </p>
+        <div id="tries"></div>
+        <section class="part about">
+          <div>
+            <h2>Как это устроено</h2>
+            <p>
+              Ясность считает модель SAFTE: её придумали, чтобы оценивать усталость военных и лётчиков. Днём запас сил
+              расходуется, во сне пополняется, а суточный ритм прибавляет или отнимает. 100 % — форма хорошо
+              выспавшегося человека.
+            </p>
+            <h3>Что ещё внутри</h3>
+            <ul>
+              <li>
+                Внутренние часы — модель, в которой их двигают свет и сон. По ней видно, догонит ли тело новый
+                будильник.
+              </li>
+              <li>
+                Солнце, Луна и планеты посчитаны для твоего города и сверены с астрономической библиотекой. Звёзды на
+                картине дня стоят в том часе, когда проходят над югом.
+              </li>
+              <li>Рельеф гор при каждом открытии вырезает вода: десятки тысяч капель стекают по склонам.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Чему не верить</h3>
+            <ul>
+              <li>
+                Это оценка по времени сна, а не измерение. Модель не знает про болезнь, стресс, кофе и то, как именно
+                спалось.
+              </li>
+              <li>
+                Проценты нужны, чтобы сравнивать варианты между собой, а не чтобы решать, можно ли садиться за руль.
+              </li>
+              <li>Если не высыпаешься неделями, хотя времени хватает, это вопрос к врачу.</li>
+            </ul>
+            <h3>Источники</h3>
+            <ul>
+              <li>
+                <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9623177/">SAFTE: как устроена модель усталости</a>
+              </li>
+              <li><a href="https://pubmed.ncbi.nlm.nih.gov/10188130/">Вялость после подъёма, Jewett и др., 1999</a></li>
+              <li>
+                <a href="https://pubmed.ncbi.nlm.nih.gov/12683469/"
+                  >Недосып копится, а человек этого не замечает, Van Dongen и др., 2003</a
+                >
+              </li>
+              <li>
+                <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4313820"
+                  >Яркий экран вечером сдвигает часы, Chang и др., 2015</a
+                >
+              </li>
+              <li>
+                <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1249488"
+                  >Сдвиг часов утренним светом и ранним сном, Eastman и др., 2005</a
+                >
+              </li>
+              <li>
+                <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5468315">Регулярность сна, Phillips и др., 2017</a>
+              </li>
+              <li><a href="https://www.pubmed.gov/36870101/">Кофеин и сон, Gardiner и др., 2023</a></li>
+              <li>
+                <a href="https://aasm.org/resources/pdf/pressroom/teen-sleep-duration-recommendation.pdf"
+                  >Сколько спать подросткам</a
+                >
+                и <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4434546/">взрослым</a>, AASM
+              </li>
+              <li><a href="https://github.com/ofrohn/d3-celestial">Звёзды и созвездия: каталог d3-celestial</a></li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <nav class="tabs" aria-label="Разделы">
+      <a href="#day"
+        ><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M2 20l7-12 4 6 3-4 8 10z" /></svg>День</a
+      >
+      <a href="#rhythm"
+        ><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3 6h13M8 11h13M6 16h13M9 21h13" /></svg>Режим</a
+      >
+      <a href="#sky"
+        ><svg viewBox="0 0 26 26" aria-hidden="true">
+          <path d="M4 19l5-9 7 3 6-8" />
+          <circle cx="4" cy="19" r="1.6" />
+          <circle cx="9" cy="10" r="1.6" />
+          <circle cx="16" cy="13" r="1.6" />
+          <circle cx="22" cy="5" r="1.6" /></svg
+        >Небо</a
+      >
+      <a href="#lab"
+        ><svg viewBox="0 0 26 26" aria-hidden="true">
+          <path d="M10 3h6M11 3v7L5 21a1.5 1.5 0 0 0 1.4 2h13.2A1.5 1.5 0 0 0 21 21l-6-11V3M8 17h10" /></svg
+        >Опыты</a
+      >
+    </nav>
+
+    <section id="night" hidden aria-label="Ночной режим">
+      <div class="drift">
+        <div class="time"></div>
+        <p class="when"></p>
+        <p class="left"></p>
+      </div>
+      <div class="ctl">
+        <p class="silent" hidden>Звук ещё не включился: коснись экрана и проверь громкость.</p>
+        <div class="row kinds" role="group" aria-label="Звук"></div>
+        <label style="color: inherit"
+          >Громкость, звук стихнет через 40 минут<input type="range" class="volume" min="0" max="100" value="45"
+        /></label>
+        <div class="row">
+          <button type="button" class="btn awake">Подъём сейчас</button
+          ><button type="button" class="btn cancel">Закрыть</button>
+        </div>
+        <p class="screen"></p>
+      </div>
+      <div class="game">
+        <p class="task"></p>
+        <svg class="stars" viewBox="0 0 340 340" role="group" aria-label="Звёзды созвездия"></svg
+        ><button type="button" class="hold">Нет сил: держи 10 секунд</button>
+      </div>
+      <div class="after">
+        <div>
+          <h1 class="hello" tabindex="-1">Кутмандуу таңыңыз менен!</h1>
+          <p style="margin: 10px auto 0">С добрым утром. Как голова?</p>
+        </div>
+        <div class="moods"></div>
+      </div>
+    </section>
+
+    <dialog id="settings" aria-labelledby="setTitle">
+      <form method="dialog">
+        <div class="head">
+          <h2 id="setTitle">Настройки</h2>
+          <button class="x" value="close" aria-label="Закрыть">×</button>
+        </div>
+      </form>
+      <div class="fields" data-fields="set"></div>
+      <hr />
+      <h3>Будильник и рассвет</h3>
+      <p class="soft" style="margin: 6px 0 14px">Рассвет на экране начнётся через секунду, звонок — через 12 секунд.</p>
+      <button type="button" class="btn" id="tryAlarm">Проверить будильник</button>
+      <hr />
+      <h3>Данные</h3>
+      <p class="soft" id="dataPlace" style="margin: 6px 0 14px"></p>
+      <div class="row">
+        <button type="button" class="btn" id="saveCopy">Скачать копию</button
+        ><label class="btn" for="loadCopy" style="display: inline-block; color: inherit; font-size: 16px"
+          >Загрузить копию</label
+        ><input type="file" id="loadCopy" accept=".json,application/json" hidden /><button
+          type="button"
+          class="btn"
+          id="wipe"
+        >
+          Стереть всё
+        </button>
+        <claude-share hidden><button type="button" class="btn">Поделиться страницей</button></claude-share>
+      </div>
+    </dialog>
+
+    <dialog id="edit" aria-labelledby="editTitle">
+      <form method="dialog">
+        <div class="head">
+          <h2 id="editTitle">Ночь</h2>
+          <button class="x" value="close" aria-label="Закрыть">×</button>
+        </div>
+      </form>
+      <div class="fields">
+        <label>Отбой<input type="time" id="editBed" /></label><label>Подъём<input type="time" id="editWake" /></label>
+      </div>
+      <div class="moods-row" id="editMood" role="group" aria-label="Самочувствие" style="margin-top: 16px"></div>
+      <div class="row" style="margin-top: 20px">
+        <button type="button" class="btn main" id="editSave">Сохранить</button
+        ><button type="button" class="btn" id="editDel">Удалить</button>
+      </div>
+    </dialog>
+
+    <div id="toast" role="status" popover="manual" hidden></div>
+    <noscript><p style="padding: 20px">Чтобы посчитать прогноз, нужен JavaScript.</p></noscript>
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
